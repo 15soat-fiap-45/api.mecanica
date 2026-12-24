@@ -27,7 +27,7 @@ Rel(application, event_bus, "Publica eventos de domínio")
 Rel(event_bus, application, "Notifica handlers e alimenta projeções de BI")
 Rel(api, http_adapters, "Registra rotas Fastify no bootstrap")
 Rel(api, event_bus, "Cria Event Bus no bootstrap")
-Rel(api, postgres, "Health check SELECT 1")
+Rel(api, postgres, "SELECT 1 em /ready")
 Rel(api, smtp, "Envia descrição, valor e link do orçamento; notifica veículo pronto", "SMTP / Nodemailer")
 
 note right of application

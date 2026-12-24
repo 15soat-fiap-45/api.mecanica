@@ -12,6 +12,7 @@ import { Argon2PasswordHasher } from './auth/infra/security/argon2-password-hash
 import { JoseTokenService } from './auth/infra/security/jose-token-service.js';
 import { SecurePasswordGenerator } from './auth/infra/security/secure-password-generator.js';
 import { buildApp } from './app.js';
+import { db } from './infra/database/connection.js';
 import { CustomerHasVehiclesError } from './infra/database/registry/registry-persistence-errors.js';
 
 vi.mock('./infra/database/connection.js', () => ({
@@ -88,6 +89,62 @@ describe('buildApp auth routes', () => {
                 'PENDING_FIRST_ACCESS',
             );
         } finally {
+            await app.close();
+        }
+    });
+});
+
+describe('buildApp probes', () => {
+    it('GET /health returns 200 without querying the database', async () => {
+        const execute = vi
+            .spyOn(db, 'execute')
+            .mockRejectedValue(new Error('database down'));
+        const app = buildApp();
+
+        try {
+            const response = await app.inject({
+                method: 'GET',
+                url: '/health',
+            });
+
+            expect(response.statusCode).toBe(200);
+            expect(response.json()).toEqual({ status: 'ok' });
+            expect(execute).not.toHaveBeenCalled();
+        } finally {
+            execute.mockRestore();
+            await app.close();
+        }
+    });
+
+    it('GET /ready returns 200 when the database is up', async () => {
+        const app = buildApp();
+
+        try {
+            const response = await app.inject({ method: 'GET', url: '/ready' });
+
+            expect(response.statusCode).toBe(200);
+            expect(response.json()).toEqual({ status: 'ok', database: 'up' });
+        } finally {
+            await app.close();
+        }
+    });
+
+    it('GET /ready returns 503 when the database is down', async () => {
+        const execute = vi
+            .spyOn(db, 'execute')
+            .mockRejectedValue(new Error('database down'));
+        const app = buildApp();
+
+        try {
+            const response = await app.inject({ method: 'GET', url: '/ready' });
+
+            expect(response.statusCode).toBe(503);
+            expect(response.json()).toEqual({
+                status: 'error',
+                database: 'down',
+            });
+        } finally {
+            execute.mockRestore();
             await app.close();
         }
     });
