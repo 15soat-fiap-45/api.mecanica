@@ -247,11 +247,11 @@ docker compose down
 
 ### Aplicação completa em containers
 
-O [`Dockerfile`](Dockerfile) gera uma imagem multi-stage (Node 24, Debian slim) com o código compilado, somente as dependências de produção, as migrações de `drizzle/` e a página `public/orcamento.html`. A imagem roda como usuário `node`, expõe a porta 3000 e tem `HEALTHCHECK` em `/health`.
+O [`Dockerfile`](Dockerfile) gera uma imagem multi-stage (Node 24, Debian slim) com o código compilado, somente as dependências de produção, as migrações de `drizzle/`, os scripts de `infra/postgres/init/` e a página `public/orcamento.html`. A imagem roda como usuário `node`, expõe a porta 3000 e tem `HEALTHCHECK` em `/health`.
 
 O [`docker-compose.yml`](docker-compose.yml) da raiz inclui o Compose de `infra/postgres` e acrescenta:
 
-- `migrate`: executa uma vez `node dist/infra/database/migrate.js` (migrador do `drizzle-orm`, sem `drizzle-kit`) depois que o PostgreSQL fica saudável;
+- `migrate`: executa uma vez `node dist/infra/database/migrate.js` (migrador do `drizzle-orm`, sem `drizzle-kit`) depois que o PostgreSQL fica saudável. Em um banco vazio (por exemplo, gerenciado), aplica antes os scripts de `infra/postgres/init/`;
 - `api`: sobe somente após as migrações terminarem com sucesso, apontando para `postgres` e `mailhog` na rede do Compose.
 
 Ambos leem `infra/postgres/.env` (inclusive `INITIAL_MANAGER_PASSWORD` e `JWT_SECRET`). A partir da raiz:
