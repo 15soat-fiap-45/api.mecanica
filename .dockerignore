@@ -6,6 +6,9 @@ coverage
 .idea
 .scannerwork
 docs
-infra
+infra/*
+!infra/postgres
+infra/postgres/*
+!infra/postgres/init
 **/.env
 **/*.spec.ts
