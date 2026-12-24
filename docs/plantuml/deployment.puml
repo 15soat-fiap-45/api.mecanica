@@ -30,7 +30,7 @@ Rel(client_tool, api_process, "HTTP/JSON :3000 (API_PORT)", "Health, Swagger (/d
 Rel(api_process, event_bus, "publica / assina")
 Rel(api_process, drizzle, "usa")
 Rel(drizzle, postgres, "TCP/SQL :5432")
-Rel(api_process, postgres, "SELECT 1 no health check")
+Rel(api_process, postgres, "SELECT 1 em /ready")
 Rel(api_process, mailhog, "SMTP (nodemailer)", "SMTP_HOST=mailhog, SMTP_PORT=1025")
 Rel(migrate_job, postgres, "TCP/SQL :5432", "migrações Drizzle")
 
